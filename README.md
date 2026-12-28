@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="raqam by OrcaTech">
+  <img src="docs/banner.png" srcset="docs/banner.png 1x, docs/banner@2x.png 2x" alt="raqam by OrcaTech">
 </p>
 
 <p align="center">Arabic amounts in words with the counted-noun grammar right: eleven currencies, sub-units, negatives, zero and decimals, for invoices, cheques and receipts</p>
@@ -152,3 +152,5 @@ MIT. See [LICENSE](LICENSE).
 </p>
 
 <p align="center"><strong>Developed by the OrcaTech team</strong> · <a href="https://orcatech.online">orcatech.online</a> · MIT</p>
+
+<p align="center"><a href="docs/mark-dark.svg">mark</a> · <a href="docs/mark-light.svg">mark (light)</a> · <a href="docs/icon-512.png">icon</a> · <a href="docs/social-preview.png">social preview</a></p>

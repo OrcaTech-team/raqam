@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="raqam من OrcaTech">
+  <img src="docs/banner.png" srcset="docs/banner.png 1x, docs/banner@2x.png 2x" alt="raqam من OrcaTech">
 </p>
 
 <p align="center">المبالغ بالعربي مع قواعد العدد والمعدود صح: 11 عملة، كسور، سالب، صفر، وكسور عشرية — للفواتير والشيكات والإيصالات</p>
@@ -116,3 +116,5 @@ MIT — راجع [LICENSE](LICENSE).
 ---
 
 <p align="center"><strong>من فريق OrcaTech</strong> · <a href="https://orcatech.online">orcatech.online</a> · MIT</p>
+
+<p align="center"><a href="docs/mark-dark.svg">العلامة</a> · <a href="docs/mark-light.svg">العلامة (فاتحة)</a> · <a href="docs/icon-512.png">الأيقونة</a> · <a href="docs/social-preview.png">صورة المشاركة</a></p>
