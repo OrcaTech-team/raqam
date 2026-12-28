@@ -2,174 +2,148 @@
   <img src="docs/banner.png" alt="raqam by OrcaTech">
 </p>
 
-<p align="center">Arabic numbers to words (tafqeet) for invoices, cheques and receipts · counted-noun grammar · EGP / SAR / AED / USD · CSV mode · zero dependencies</p>
+<p align="center">Arabic amounts in words with the counted-noun grammar right: eleven currencies, sub-units, negatives, zero and decimals, for invoices, cheques and receipts</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1F6FA5" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white" alt="Node 18 or newer">
-  <img src="https://img.shields.io/badge/tests-11%20passing-2ea44f" alt="11 tests passing">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome">
+  <img src="https://img.shields.io/badge/python-%3E%3D3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10 or newer">
+  <img src="https://img.shields.io/badge/tests-72%20passing-2ea44f" alt="72 tests passing">
+  <img src="https://img.shields.io/badge/coverage-97%25-2ea44f" alt="97% coverage">
+  <img src="https://img.shields.io/badge/mypy-strict-2A6DB2" alt="mypy strict">
+  <img src="https://img.shields.io/badge/ruff-clean-2A6DB2" alt="ruff clean">
   <a href="https://github.com/OrcaTech-team/raqam/stargazers"><img src="https://img.shields.io/github/stars/OrcaTech-team/raqam?style=social" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="#grammar">Grammar rules</a> · <a href="#what">What it handles</a> · <a href="#csv">CSV mode</a> · <a href="#library">Library</a> · <a href="README.ar.md">العربية</a> · <a href="https://orcatech.online">OrcaTech</a>
+  <a href="#quickstart">Quick start</a> · <a href="#grammar">The grammar</a> · <a href="#currencies">Currencies</a> · <a href="#cli">CLI</a> · <a href="#benchmark">Benchmark</a> · <a href="#quality">Quality gate</a> · <a href="docs/grammar.md">Grammar reference</a> · <a href="docs/architecture.md">Architecture</a> · <a href="README.ar.md">العربية</a>
 </p>
 
 <p align="center"><strong>Developed by the OrcaTech team</strong> · <a href="https://orcatech.online">orcatech.online</a></p>
 
 # raqam
 
-<a id="quick-start"></a>
-
-From a fresh clone or the unzipped folder, nothing to install:
-
 ```bash
-node src/cli.js 1500.75 --currency EGP --checks
+pip install raqam
+raqam 1234.75 -c EGP
+# فقط ألف ومئتان وأربعة وثلاثون جنيهًا وخمسة وسبعون قرشًا لا غير
 ```
 
+<a id="quickstart"></a>
+
+## Quick start
+
+```python
+from raqam import tafqeet
+
+tafqeet(1234.75, "EGP").text
+# 'فقط ألف ومئتان وأربعة وثلاثون جنيهًا وخمسة وسبعون قرشًا لا غير'
+
+tafqeet(2, "EGP").text          # 'فقط جنيهان لا غير'
+tafqeet(2000, "EGP").text       # 'فقط ألفا جنيه لا غير'
+tafqeet("12.345", "KWD").text   # 'فقط اثنا عشر دينارًا وثلاثمئة وخمسة وأربعون فلسًا لا غير'
+tafqeet(-250, "EGP").text       # 'فقط سالب مئتان وخمسون جنيهًا لا غير'
 ```
-فقط ألف وخمسمئة جنيه مصري وخمسة وسبعون قرشًا لا غير
-```
 
-Want the short command instead? `npm install -g .` once, then every `raqam …` below works as written (the examples use the short form).
+The result is a `Tafqeet` with the sentence and the pieces (`major`, `minor`, `currency`, `amount`), so a template can lay it out its own way. `wrap=False` drops `فقط ... لا غير`; `include_minor=False` rounds to the whole unit.
 
-Most tafqeet code is a lookup table with the currency name glued on the end. The hard part is Arabic agreement, and that is what this tool is built around: the amount picks the form of the counted noun, not the other way around.
-
-![terminal](docs/terminal.png)
-
----
+<p align="center">
+  <img src="docs/amount.png" alt="raqam writing one amount in words">
+</p>
 
 <a id="grammar"></a>
 
-## Grammar rules
+## The grammar is the product
 
-A counted noun in Arabic changes shape with the count. These are the rules implemented here, and each one is a test:
-
-| Amount | Form | Result |
+| amount | raqam | why |
 | --- | --- | --- |
-| 1 | singular + `واحد` | `جنيه مصري واحد` |
-| 2 | dual | `جنيهان مصريان` |
-| 3 to 10 | plural | `ثلاثة جنيهات مصرية` |
-| 11 to 99 | accusative singular | `أحد عشر جنيهًا مصريًا` |
-| 100, 1000, 1000000 | singular | `مئة جنيه مصري` |
-| 200, 2000, 2000000 | dual in the construct state | `مئتا جنيه مصري`, `ألفا جنيه مصري` |
-| 3 to 10 thousands | plural scale word | `ثلاثة آلاف جنيه مصري` |
-| 11 and above thousands | singular scale word | `أحد عشر ألف جنيه مصري` |
+| 1 | فقط جنيه لا غير | the noun already carries the one |
+| 2 | فقط جنيهان لا غير | dual |
+| 3 | فقط ثلاثة جنيهات لا غير | plural |
+| 11 | فقط أحد عشر جنيهًا لا غير | accusative singular |
+| 100 | فقط مئة جنيه لا غير | singular again above 99 |
+| 2000 | فقط ألفا جنيه لا غير | dual scale word in construct state |
+| 2005 | فقط ألفان وخمسة جنيهات لا غير | the noun agrees with the last element |
+| 0.25 | فقط خمسة وعشرون قرشًا لا غير | sub-unit only |
+| 1.01 | فقط جنيه وقرش لا غير | one of each, no numerals |
+| 0 | فقط صفر جنيه لا غير | zero still gets a sentence |
 
-The same rules drive the scale words themselves, so `11000` is `أحد عشر ألفًا` on its own and `أحد عشر ألف جنيه مصري` inside an amount: the construct state appears only when a noun follows.
+The full table, including the construct state and the carry-over rules, is in [docs/grammar.md](docs/grammar.md), and every row of it is a test in `tests/test_grammar.py`.
 
-The subunit follows the same agreement: `1.01` is `جنيه مصري واحد وقرش واحد`, `0.75` is `خمسة وسبعون قرشًا`.
+<p align="center">
+  <img src="docs/grammar.png" alt="the grammar table rendered by the CLI">
+</p>
 
-<a id="what"></a>
+<a id="currencies"></a>
 
-## What it handles
+## Eleven currencies
 
-| Currency | Code | Unit forms | Subunit forms |
-| --- | --- | --- | --- |
-| Egyptian pound | `EGP` | جنيه مصري / جنيهان مصريان / جنيهات مصرية / جنيهًا مصريًا | قرش / قرشان / قروش / قرشًا |
-| Saudi riyal | `SAR` | ريال سعودي / ريالان سعوديان / ريالات سعودية / ريالًا سعوديًا | هللة / هللتان / هللات / هللة |
-| UAE dirham | `AED` | درهم إماراتي / درهمان إماراتيان / دراهم إماراتية / درهمًا إماراتيًا | فلس / فلسان / فلوس / فلسًا |
-| US dollar | `USD` | دولار أمريكي / دولاران أمريكيان / دولارات أمريكية / دولارًا أمريكيًا | سنت / سنتان / سنتات / سنتًا |
-
-`raqam currencies` prints the same table from the source.
-
-Amounts:
-
-- Arabic-Indic digits (`٢٥٠٠`), Persian digits (`۲۵۰۰`), ASCII digits.
-- Thousands separators and spaces: `1,500.75`, `1 500.75`.
-- The Arabic decimal separator: `1500٫75`.
-- Values up to a milliard (`1000000000`), with `ألف`, `مليون` and `مليار` scales.
-- Fraction is rounded to two digits, and rounding never produces one hundred piastres: `10.999` becomes `أحد عشر جنيهًا مصريًا`.
-
-Refused with a clear message, not a silent wrong string: negative amounts, a non-numeric amount, an unknown currency code.
-
-### What it does not do
-
-- Words back to numbers.
-- Currencies outside the four above. Adding one is a single object in `CURRENCIES` in `src/raqam.js`: four unit forms and four subunit forms.
-- Region-specific cheque wording beyond `فقط … لا غير`.
-
-<a id="csv"></a>
-
-## CSV mode
-
-`fixtures/invoices.csv`:
-
-```
-id,customer,total,currency
-1001,شركة النيل للتجارة,1500.75,EGP
-1002,مؤسسة الخليج,250,EGP
-1003,مطعم الشرق,12.5,EGP
-1004,شركة الدلتا,11000,EGP
-```
+EGP, SAR, AED, KWD, QAR, BHD, OMR, JOD, USD, EUR, GBP. Each one carries the four grammatical forms of its unit and of its sub-unit, plus how many sub-units make a unit: 100 for a pound, 1000 for a dinar, so the default number of decimals follows the currency.
 
 ```bash
-raqam --file fixtures/invoices.csv --column total --currency EGP --out out.csv
+raqam currencies
+raqam 12.345 -c KWD      # three decimals, because a dinar has 1000 fils
+raqam 12.345 -c KWD -d 2 # override it
 ```
 
-The input is untouched and a `tafqeet` column is appended:
+Adding a currency is a data change in `src/raqam/currencies.py`; the tests iterate every currency, so a missing form fails immediately.
 
-```
-id,customer,total,currency,tafqeet
-1001,شركة النيل للتجارة,1500.75,EGP,ألف وخمسمئة جنيه مصري وخمسة وسبعون قرشًا
-1002,مؤسسة الخليج,250,EGP,مئتان وخمسون جنيهًا مصريًا
-1003,مطعم الشرق,12.5,EGP,اثنا عشر جنيهًا مصريًا وخمسون قرشًا
-1004,شركة الدلتا,11000,EGP,أحد عشر ألف جنيه مصري
-```
+<a id="cli"></a>
 
-Quoted fields, commas inside fields and a UTF-8 BOM are handled. A row that is not an amount gets an empty cell, the other rows still come out, the bad rows are listed on stderr, and the command exits `1` so a script can catch it. `--json` prints a report instead:
-
-```json
-{
-  "rows": 4,
-  "errors": [],
-  "out": "out.csv"
-}
-```
-
-Without `--column`, the tool uses the first column named `amount`, `total`, `value`, `مبلغ`, `قيمة` or `إجمالي`, else the first column.
-
-<a id="library"></a>
-
-## Library
-
-```js
-import { tafqeet, numberToWords, parseAmount, CURRENCIES } from 'raqam';
-
-tafqeet(1500.75, { currency: 'EGP' });
-// 'ألف وخمسمئة جنيه مصري وخمسة وسبعون قرشًا'
-
-tafqeet(250.5, { currency: 'SAR', checks: true });
-// 'فقط مئتان وخمسون ريالًا سعوديًا وخمسون هللة لا غير'
-
-numberToWords(1234);
-// 'ألف ومئتان وأربعة وثلاثون'
-
-parseAmount('1500٫75');
-// 1500.75
-
-parseAmount('٢٥٠٠');
-// 2500
-```
-
-Exports: `tafqeet` (the Arabic name of the operation), `numberToWords`, `nounForm`, `parseAmount`, `CURRENCIES`, `CURRENCY_CODES`.
-
-CLI flags: `--currency`, `--checks`, `--words`, `--file`, `--column`, `--out`, `--json`, `--help`, `--version`.
-
-## Tests
+## CLI
 
 ```bash
-node --test
+raqam 1234.75 -c EGP          # one amount
+raqam 1234.75 --json          # {text, currency, major, minor, amount}
+raqam --file amounts.txt      # one amount per line
+raqam --file - < amounts.txt  # from stdin
+raqam currencies              # the currency list
+raqam --version
 ```
 
-11 tests, no test framework, no dependencies: the grammar cases above, currency forms, cheque wording, rounding, digit and separator parsing, error messages, the CLI output, and the CSV round trip including the failing row.
+Exit codes: `0` fine, `2` bad input (unknown currency, not a number, missing amount). One bad line stops the run with a message on stderr instead of printing a wrong sentence a clerk might copy.
 
-## Contributing
+<a id="benchmark"></a>
 
-Missing a currency, a dialect of the cheque wording, or a number case that reads wrong? Open an issue with the amount and the string you expected. Tests come first: every rule above has one.
+## Benchmark
 
-<!-- TODO: add a short terminal GIF (docs/demo.gif) once the recording is clean -->
+```bash
+PYTHONPATH=src python3 benchmarks/tafqeet_speed.py
+```
+
+```
+amounts      : 20000 per round, 5 rounds, best round kept
+total        : 89.7 ms for 20000 amounts
+per call     : 4.5 µs
+throughput   : 222,991 amounts per second
+spot check   : ok
+```
+
+4.5 µs per amount means a 100,000-line invoice run spends under half a second writing the words. The script ends with a spot check of a known sentence, so a change that made it faster by making it wrong cannot pass.
+
+<a id="quality"></a>
+
+## Quality gate
+
+```bash
+python -m pytest -q --cov=raqam    # 72 tests, 97% coverage
+python -m mypy --strict src/raqam  # clean
+python -m ruff check src tests benchmarks
+```
+
+- Tests cover each grammatical form, every currency, rounding and carry-over, the `Decimal` conversions, the CLI (in process, plus one subprocess test of the real entry point) and the grammar table from the docs.
+- CI runs tests, coverage, mypy, ruff and the grammar tests on Python 3.10, 3.11 and 3.12, then builds the wheel, installs it and runs the binary from it.
+- No runtime dependencies: the standard library only.
+
+## Limits
+
+- Words to numbers (parsing) is not implemented: reading Arabic amounts back has spelling variants that need their own rules.
+- Ordinal numbers, dates and Roman numerals are out of scope.
+- The grammar follows the Egyptian/Gulf convention used on cheques. A dialect form that a specific bank insists on can be added as another currency-like data entry, but it is not a config option today.
+- The benchmark measures one machine and one Python version; the numbers are there to be reproduced, not compared.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ---
 

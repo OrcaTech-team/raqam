@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raqam"
+version = "1.0.0"
+description = "Arabic numbers in words (tafqeet) with the counted-noun grammar right: currencies, sub-units, negatives, zero and decimals, for invoices, cheques and receipts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "OrcaTech", email = "dev@orcatech.online" }]
+keywords = ["tafqeet", "تفقيط", "arabic", "number-to-words", "amount-in-words", "invoice", "cheque", "currency"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Arabic",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "mypy>=1.10", "ruff>=0.5"]
+
+[project.scripts]
+raqam = "raqam.cli:main"
+
+[project.urls]
+Homepage = "https://orcatech.online"
+Source = "https://github.com/OrcaTech-team/raqam"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+raqam = ["py.typed"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/raqam"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

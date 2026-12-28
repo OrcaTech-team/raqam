@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #0F0F14; }
+  body { padding: 26px; }
+  .window { background: #0F0F14; border: 1px solid #1F2A33; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #131820; border-bottom: 1px solid #1F2A33; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .title { margin-left: 12px; color: #7A8B99; font: 13px 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+  .body { padding: 18px 24px 22px; font: 12.5px/1.8 'JetBrains Mono', 'DejaVu Sans Mono', monospace; color: #E6EDF3; white-space: pre-wrap; }
+  .cmd { color: #F4F7FA; margin-top: 12px; }
+  .cmd:first-child { margin-top: 0; }
+  .prompt { color: #57C08A; }
+</style>
+<div class="window">
+  <div class="bar">
+    <span class="dot" style="background:#E06C63"></span>
+    <span class="dot" style="background:#D8A657"></span>
+    <span class="dot" style="background:#57C08A"></span>
+    <span class="title">raqam · --json for a template</span>
+  </div>
+  <div class="body">
+<div class="cmd"><span class="prompt">$ </span>raqam 1234.75 -c EGP --json</div>
+{
+  &quot;text&quot;: &quot;فقط ألف ومئتان وأربعة وثلاثون جنيهًا وخمسة وسبعون قرشًا لا غير&quot;,
+  &quot;currency&quot;: &quot;EGP&quot;,
+  &quot;major&quot;: 1234,
+  &quot;minor&quot;: 75,
+  &quot;amount&quot;: &quot;1234.75&quot;
+}
+
+<div class="cmd"><span class="prompt">$ </span>raqam currencies | head -6</div>
+AED  الدرهم الإماراتي\nBHD  الدينار البحريني\nEGP  الجنيه المصري\nEUR  اليورو\nGBP  الجنيه الإسترليني\nJOD  الدينار الأردني
+
+  </div>
+</div>
